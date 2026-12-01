@@ -1,3 +1,8 @@
+// ================= HOME PAGE INTRO VIDEO =================
+// Plays once in the hero when the Home page opens, then the photos below start.
+// Put the video in the "Video" folder next to index.html. Leave it as '' for no video.
+window.HOME_INTRO_VIDEO = 'Video/homelands-intro.mp4';
+
 // ================= HOME PAGE PHOTOS =================
 // 1. Copy your photos (jpg, png or webp) into this "images" folder.
 // 2. Write each file name below, in quotes, with a comma after it.

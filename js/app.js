@@ -93,11 +93,69 @@ window.onload = () => {
   renderTopModules();
   measureHeroTop();
   setActiveNav(null);
-  startBackgroundRotation();
+  if(INTRO_VIDEO) playIntroVideo(); else startBackgroundRotation();
   applyIconSize(localGet('homelands_icon_size', 'm'));
 };
 
 let bgActiveLayer = null;
+
+// ================= HOME INTRO VIDEO =================
+// Plays once in the hero when the page opens (muted, so the browser allows autoplay), then the photos start.
+const INTRO_VIDEO = (() => {
+  const v = String(window.HOME_INTRO_VIDEO || '').trim();
+  if(!v) return null;
+  try{ return new URL(encodeURI(v).replace(/%25/g, '%'), document.baseURI).href; }catch(e){ return v; }
+})();
+let introPlaying = false;
+function playIntroVideo(){
+  const box = document.querySelector('.hero-media[data-photo]');
+  if(!box){ startBackgroundRotation(); return; }
+  introPlaying = true;
+  // the page background already shows the first photo while the video plays
+  if(bgImages.length){ document.body.classList.add('has-bg-photo'); showBgLayer(bgImages[0]); }
+  box.innerHTML = `
+    <video class="hero-video" src="${INTRO_VIDEO}" autoplay muted playsinline preload="auto"></video>
+    <div class="hero-video-ctrl">
+      <button type="button" class="hv-btn" data-act="sound" aria-label="Turn sound on"><svg class="icon"><use href="#i-volume-off"/></svg></button>
+      <button type="button" class="hv-btn" data-act="skip">Skip<svg class="icon"><use href="#i-chevron"/></svg></button>
+    </div>`;
+  const video = box.querySelector('video.hero-video');
+  const ctrl = box.querySelector('.hero-video-ctrl');
+  let done = false;
+  const finish = () => {
+    if(done) return;
+    done = true;
+    introPlaying = false;
+    box.dataset.url = '';
+    startBackgroundRotation();                 // the first photo is placed under the video...
+    video.classList.add('fade'); ctrl.classList.add('fade');   // ...and the video fades away over it
+    setTimeout(() => { video.pause(); video.remove(); ctrl.remove(); }, 1100);
+  };
+  video.addEventListener('ended', finish);
+  video.addEventListener('error', finish);     // missing or broken video: go straight to the photos
+  // Chrome won't start a video in a hidden tab: wait until the page is visible, then play.
+  // Any other refusal (autoplay blocked): show the photos instead.
+  const start = () => {
+    const p = video.play();
+    if(p && p.catch) p.catch(() => {
+      if(document.hidden) document.addEventListener('visibilitychange', function again(){
+        if(document.hidden || done) return;
+        document.removeEventListener('visibilitychange', again);
+        start();
+      });
+      else finish();
+    });
+  };
+  start();
+  ctrl.addEventListener('click', e => {
+    const b = e.target.closest('.hv-btn');
+    if(!b) return;
+    if(b.dataset.act === 'skip') return finish();
+    video.muted = !video.muted;
+    b.setAttribute('aria-label', video.muted ? 'Turn sound on' : 'Turn sound off');
+    b.querySelector('use').setAttribute('href', video.muted ? '#i-volume-off' : '#i-volume');
+  });
+}
 
 function startBackgroundRotation(){
   if(bgRotateTimer){ clearInterval(bgRotateTimer); bgRotateTimer = null; }
@@ -165,7 +223,7 @@ function renderTopModules(){
   menu.innerHTML = ENTERPRISE_MODULES.map(m => {
     const n = m.reportCount || 0;
     return `<button type="button" role="menuitem" class="tb-mod" data-mod="${m.id}" style="--mod:${MODULE_COLORS[m.style] || '#d3af37'}" onclick="closeTopModules(); navigateToModule('${m.id}')">
-      <span class="tb-mod-ic"><svg class="icon"><use href="#${m.icon}"/></svg></span>
+      <span class="tb-mod-ic module-icon-wrap wrap-${m.style}" style="--icon-box:38px; --icon-font:1.05rem"><svg class="icon"><use href="#${m.icon}"/></svg></span>
       <span><b>${escapeHtml(m.title)}</b><small>${n ? n + (n === 1 ? ' report' : ' reports') : 'Coming soon'}</small></span></button>`;
   }).join('');
 }
@@ -418,6 +476,7 @@ function renderModulesGrid(modules){
   });
 })();
 function renderHomeMedia(){
+  if(introPlaying) return;                     // the intro video is in the hero right now
   document.querySelectorAll('.hero-media[data-photo]').forEach(box => {
     const n = bgImages.length;
     // the hero shows the photo after the one in the background, so the two never match
@@ -444,6 +503,15 @@ function renderHomeMedia(){
       }
       requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('show')));
       setTimeout(() => { if(box._photoToken === token) box.querySelectorAll('img.hero-photo').forEach(o => { if(o !== img) o.remove(); }); }, 1500);
+    };
+    // a photo that is missing or broken: drop it from the list and show the next one
+    img.onerror = () => {
+      if(box._photoToken !== token) return;
+      const i = bgImages.indexOf(url);
+      if(i > -1) bgImages.splice(i, 1);
+      if(bgCursor >= bgImages.length) bgCursor = 0;
+      box.dataset.url = '';
+      renderHomeMedia();
     };
     img.src = url;
   });
