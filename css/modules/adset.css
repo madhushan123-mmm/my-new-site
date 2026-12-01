@@ -1,0 +1,41 @@
+/* AdSet Generator: team picker, filters, result and history */
+.ag-tabs{display:flex; gap:10px; flex-wrap:wrap}
+.ag-tabs.hidden, .ag-tabs.picking.hidden{display:none}
+.ag-tab{display:inline-flex; align-items:center; gap:8px; padding:10px 22px; border-radius:.9rem; font-weight:700; font-size:.9rem; letter-spacing:.04em;
+  background:var(--surface); border:1.5px solid var(--border); color:var(--ink-soft); cursor:pointer; transition:all .15s ease}
+.ag-tab .dot{width:9px; height:9px; border-radius:50%; background:var(--team)}
+.ag-tab:hover{border-color:var(--team); color:var(--ink)}
+.ag-tab.active{background:var(--team); border-color:var(--team); color:#fff; box-shadow:0 10px 24px -14px var(--team)}
+.ag-tab.active .dot{background:#fff}
+.ag-pick-head{text-align:center; padding:18px 0 4px}
+.ag-pick-title{font-family:'Montserrat',sans-serif; font-size:clamp(1.4rem, 2.4vw, 2rem); font-weight:400; margin:8px 0 6px}
+.ag-pick-head p{color:var(--ink-soft); font-size:.9rem}
+.ag-tabs.picking{display:grid; grid-template-columns:repeat(3, minmax(0, 260px)); justify-content:center; gap:18px; padding:10px 0 20px}
+.ag-tabs.picking .ag-tab{flex-direction:column; align-items:center; gap:10px; padding:34px 20px 26px; border-radius:1.3rem; background:var(--surface);
+  border:1.5px solid var(--border); box-shadow:0 16px 36px -26px rgba(15,23,42,.45); animation:heroUp .6s cubic-bezier(.22,.8,.26,1) both; animation-delay:calc(var(--i, 0) * 80ms)}
+.ag-tabs.picking .ag-tab .dot{width:58px; height:58px; border-radius:50%; background:color-mix(in srgb, var(--team) 14%, var(--surface)); border:2px solid var(--team); position:relative}
+.ag-tabs.picking .ag-tab .dot::after{content:""; position:absolute; inset:16px; border-radius:50%; background:var(--team)}
+.ag-tabs.picking .ag-tab-code{font-size:1.5rem; font-weight:800; color:var(--ink); letter-spacing:.06em}
+.ag-tab-sub{font-size:.78rem; font-weight:500; letter-spacing:0; color:var(--ink-soft)}
+.ag-tab-go{font-size:.8rem; color:var(--team); transition:transform .15s ease}
+.ag-tabs.picking .ag-tab:hover{border-color:var(--team); transform:translateY(-4px); box-shadow:0 22px 40px -24px var(--team)}
+.ag-tabs.picking .ag-tab:hover .ag-tab-go{transform:translateX(4px)}
+@media (max-width:640px){ .ag-tabs.picking{grid-template-columns:1fr} }
+.ag-grid{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px 16px}
+.ag-field{display:flex; flex-direction:column; gap:5px}
+.ag-field > span{font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft)}
+.ag-field select, .ag-field input{width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:.6rem; font-size:.85rem; font-weight:500; outline:none}
+.ag-field select:focus, .ag-field input:not([readonly]):focus{border-color:var(--accent)!important; box-shadow:0 0 0 3px var(--accent-soft)}
+.ag-field input[readonly]{font-weight:700; color:var(--accent)!important; cursor:default}
+.ag-field.invalid select, .ag-field.invalid input{border-color:var(--danger)!important}
+.ag-wide{grid-column:span 3}
+.ag-format{font-size:11px; padding:2px 6px; border-radius:6px; background:var(--surface-2)}
+.ag-result-row{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.ag-name{flex:1; min-width:0; font-size:1.15rem; font-weight:700; padding:14px 16px; border-radius:.8rem; background:var(--accent-soft); color:var(--accent); word-break:break-all; animation:heroUp .4s cubic-bezier(.22,.8,.26,1) both}
+.ag-history{display:flex; flex-direction:column; gap:6px}
+.ag-hist-row{display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:.6rem; background:var(--surface-2)}
+.ag-hist-row code{flex:1; min-width:0; font-size:.8rem; word-break:break-all}
+.ag-hist-row small{font-size:10.5px; color:var(--ink-soft); white-space:nowrap}
+.ag-hist-row button{font-size:11px; font-weight:700; color:var(--accent)}
+@media (max-width:900px){ .ag-grid{grid-template-columns:repeat(2, minmax(0,1fr))} .ag-wide{grid-column:span 2} }
+@media (max-width:560px){ .ag-grid{grid-template-columns:1fr} .ag-wide{grid-column:auto} }

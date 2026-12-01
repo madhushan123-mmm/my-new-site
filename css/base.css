@@ -1,0 +1,183 @@
+/* Base page reset, print layout, date picker and the Lead Summary matrix styles.
+   Loaded in <head>, before Tailwind (same order as the original single file). */
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* ================= LEAD SUMMARY (matrix) — uses the site's colour tokens ================= */
+:root{ --la-sep: #b8b2a0; --la-head:#121717; --la-head-ink:#e2be55; }
+:root[data-theme="dark"]{ --la-sep:#3d4646; --la-head:#1f2727; --la-head-ink:#d3af37; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --la-sep:#3d4646; --la-head:#1f2727; --la-head-ink:#d3af37; } }
+@keyframes laSpin{ to{ transform:rotate(360deg) } }
+.la-spin{ animation:laSpin .8s linear infinite }
+.la-tab{ display:inline-flex; align-items:center; gap:.4rem; white-space:nowrap; padding:.5rem .9rem; border-radius:.75rem; font-size:.75rem; font-weight:600; background:var(--surface); border:1px solid var(--border); color:var(--ink-soft); transition:all .15s ease }
+.la-tab:hover{ color:var(--ink); border-color:var(--accent) }
+.la-tab.active{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink) }
+.la-pill{ border:1px solid currentColor }
+.la-pill-ok{ color:#047857; background:#d1fae5 } .la-pill-busy{ color:#0369a1; background:#e0f2fe }
+.la-pill-warn{ color:#b45309; background:#fef3c7 } .la-pill-err{ color:#b91c1c; background:#fee2e2 }
+:root[data-theme="dark"] .la-pill-ok{ color:#6ee7b7; background:#064e3b55 } :root[data-theme="dark"] .la-pill-busy{ color:#7dd3fc; background:#0c4a6e55 }
+:root[data-theme="dark"] .la-pill-warn{ color:#fcd34d; background:#78350f55 } :root[data-theme="dark"] .la-pill-err{ color:#fca5a5; background:#7f1d1d55 }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .la-pill-ok{ color:#6ee7b7; background:#064e3b55 } :root:not([data-theme="light"]) .la-pill-busy{ color:#7dd3fc; background:#0c4a6e55 } :root:not([data-theme="light"]) .la-pill-warn{ color:#fcd34d; background:#78350f55 } :root:not([data-theme="light"]) .la-pill-err{ color:#fca5a5; background:#7f1d1d55 } }
+.la-warn{ color:var(--danger) } .la-warn:empty{ display:none }
+.la-warn .icon{ margin-right:.25rem }
+
+/* multi-select filters, styled like the site's dropdowns */
+.msel{ position:relative }
+.msel-btn{ width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--ink); border-radius:.5rem; padding:.4rem 1.6rem .4rem .75rem; font-size:.75rem; font-weight:500; text-align:left; position:relative; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.msel-btn::after{ content:'▾'; position:absolute; right:.6rem; top:50%; transform:translateY(-50%); color:var(--ink-soft) }
+.msel-btn.active{ border-color:var(--accent); color:var(--accent); font-weight:700 }
+.msel-panel{ position:absolute; z-index:60; top:calc(100% + 4px); left:0; min-width:100%; width:max-content; max-width:280px; max-height:340px; overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:.75rem; padding:6px; box-shadow:0 12px 28px -8px rgba(15,23,42,.25); font-size:.75rem }
+.msel-panel label{ display:flex; align-items:center; gap:6px; padding:4px 6px; border-radius:.4rem; cursor:pointer; color:var(--ink); white-space:nowrap }
+.msel-panel label:hover{ background:var(--surface-2) }
+.msel-panel input{ accent-color:var(--accent) }
+.msel-panel .only{ margin-left:auto; padding-left:10px; color:var(--accent); font-size:10px; opacity:.45; cursor:pointer }
+.msel-panel label:hover .only{ opacity:1; text-decoration:underline }
+.msel-actions{ display:flex; gap:10px; padding:2px 6px 6px; border-bottom:1px solid var(--border); margin-bottom:4px }
+.msel-actions button{ color:var(--accent); font-size:11px; font-weight:700 }
+
+/* map the original report's slate/emerald text classes onto the site tokens */
+#la .text-slate-100, #la .text-slate-200, #la .text-slate-300{ color:var(--ink) }
+#la .text-slate-400, #la .text-slate-500{ color:var(--ink-soft) }
+#la .text-emerald-400, #la .text-emerald-300{ color:var(--accent) }
+
+/* overview cards */
+#la #homeView .card{ padding:14px; border-radius:.9rem; background:var(--surface-2) }
+#la #homeView{ font-family:'Manrope',sans-serif; font-size:12px }
+#la .card h3{ font-size:11px; font-weight:500; color:var(--gold); text-transform:uppercase; letter-spacing:.08em; margin-bottom:10px }
+#la .kpi-val{ font-family:'Manrope',sans-serif; font-size:30px; font-weight:500; letter-spacing:-.01em; color:var(--ink); line-height:1.1; font-variant-numeric:tabular-nums }
+#la .kpi-lbl{ font-size:11px; color:var(--ink-soft); margin-top:4px }
+#la .link-card{ cursor:pointer; transition:border-color .15s, transform .15s }
+#la .link-card:hover{ border-color:var(--accent); transform:translateY(-2px) }
+#la .hbar-track{ background:var(--border); border-radius:4px; height:10px; overflow:hidden }
+#la .hbar-fill{ height:100%; border-radius:4px }
+#la #homeView svg line{ stroke:var(--border) }
+#la #homeView svg text{ fill:var(--ink-soft) }
+
+/* matrix table */
+.matrix-table tbody tr{ background:transparent !important }
+.matrix-table{ border-collapse:collapse; width:100%; font-size:11.5px; font-variant-numeric:tabular-nums }
+.matrix-table th, .matrix-table td{ border:1px solid var(--border); padding:3px 5px; text-align:center; white-space:nowrap; color:var(--ink) }
+.matrix-table thead th{ background:var(--la-head); color:var(--la-head-ink); font-weight:700; position:sticky; top:0; z-index:30; font-size:10.5px; letter-spacing:.02em }
+.matrix-table thead th.sticky-left-col{ z-index:40; background:var(--la-head); color:var(--la-head-ink) }
+.matrix-table tbody tr:hover td{ background-color:var(--accent-soft) }
+.matrix-table th.future, .matrix-table td.future, .section-row td.future, .subtotal-row td.future, .grand-row td.future{ visibility:hidden; border-color:transparent !important; background:transparent !important; box-shadow:none !important }
+.sticky-left-col{ position:sticky; left:0; z-index:20; background:var(--surface); text-align:left !important; font-weight:700 }
+.section-row td{ background-color:var(--row-bg, var(--accent-soft)) !important; color:var(--row-fg, var(--accent)); font-weight:800; text-align:left; letter-spacing:.04em }
+.subtotal-row td{ background-color:var(--row-bg, var(--surface-2)) !important; color:var(--row-fg, var(--accent)); font-weight:800; border-top:2px solid var(--la-sep) }
+.gap-row td{ height:12px; padding:0 !important; border:none !important; background:transparent !important }
+.matrix-table tbody tr.gap-row:hover td{ background:transparent !important }
+.grand-row td{ background-color:var(--accent) !important; color:var(--accent-ink); font-weight:800 }
+.matrix-table td.day{ font-weight:700 }
+.matrix-table td.zero{ color:var(--ink-soft); opacity:.5; font-weight:500 }
+.matrix-table td.tot{ color:var(--accent); font-weight:800 }
+.matrix-table td.avg{ color:var(--accent2); font-weight:600 }
+.subtotal-row td.tot, .subtotal-row td.avg, .subtotal-row td.day, .subtotal-row td.zero{ color:var(--row-fg, var(--accent)) !important; opacity:1 }
+.matrix-table.printing .future{ display:none !important }
+.custom-scrollbar::-webkit-scrollbar{ height:8px; width:8px }
+.custom-scrollbar::-webkit-scrollbar-track{ background:var(--surface-2) }
+.custom-scrollbar::-webkit-scrollbar-thumb{ background:var(--border); border-radius:4px }
+
+/* ---- paginated print (built by buildPrintPages) ---- */
+#printArea{ display:none }
+#printArea.measuring{ display:block; position:absolute; left:-20000px; top:0; width:194mm; background:#fff }
+#printArea.measuring .print-page{ height:auto; overflow:visible }
+#printArea.measuring .print-page table{ position:static; width:auto; height:auto !important }
+.print-page{ width:194mm; height:279mm; display:flex; flex-direction:column; overflow:hidden; background:#fff; font-family:'Manrope',sans-serif }
+.print-page + .print-page{ break-before:page; page-break-before:always }
+.print-page .pp-body{ flex:1; position:relative }
+.print-page table{ position:absolute; left:0; top:0; width:100%; border-collapse:collapse; table-layout:auto }
+.print-page th, .print-page td{ padding:0 calc(2px * var(--pz, 1)) !important; line-height:1.1; white-space:nowrap; border:0.6pt solid #64748b; text-align:center !important; position:static !important; color:#000 }
+.print-page{ -webkit-print-color-adjust:exact; print-color-adjust:exact; text-rendering:geometricPrecision }
+.print-page th{ background:#121717 !important; color:#fff }
+.print-page tr.section-row td, .print-page tr.subtotal-row td{ color:var(--row-fg) }
+.print-page tr.grand-row td{ background:#121717 !important; color:#fff }
+.print-page tr.gap-row td{ border:none !important; background:transparent !important }
+.print-page .sticky-left-col{ text-align:left !important; background:#fff; font-weight:700 }
+.print-page tr.section-row .sticky-left-col, .print-page tr.subtotal-row .sticky-left-col{ background:var(--row-bg) }
+.print-page tr:not(.subtotal-row):not(.grand-row) > .tot{ color:#8a6406 }
+.print-page tr:not(.subtotal-row):not(.grand-row) > .avg{ color:#c2410c }
+.print-page tr:not(.subtotal-row):not(.grand-row) > .zero{ color:#94a3b8; opacity:1 }
+@page{ size:A4 portrait; margin:8mm }
+@media print{
+  *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important }
+  html, body{ background:#fff !important; min-height:0 !important }
+  body::before, body::after{ display:none !important }
+  body.print-pages > *:not(#printArea){ display:none !important }
+  body.print-pages #printArea{ display:block !important; position:static !important }
+  body.la-print-view > header, body.la-print-view > nav, body.la-print-view #toastContainer, body.la-print-view main > section:not(#viewLeadSummary), body.la-print-view .no-print{ display:none !important }
+  body.la-print-view #printHeader{ display:block !important }
+  body.la-print-view #la .card{ border-color:#cbd5e1 !important; break-inside:avoid }
+}
+.date-input{ color-scheme: light; cursor:pointer }
+.date-input::-webkit-calendar-picker-indicator{ cursor:pointer; opacity:.75 }
+:root[data-theme="dark"] .date-input{ color-scheme: dark }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .date-input{ color-scheme: dark } }
+.drp-trigger{ background:var(--surface-2); border:1px solid var(--border); color:var(--ink); cursor:pointer }
+.drp-trigger.active{ border-color:var(--accent); color:var(--accent); font-weight:700 }
+.drp{ position:absolute; z-index:70; background:var(--surface); border:1px solid var(--border); border-radius:1rem; box-shadow:0 18px 40px -12px rgba(15,23,42,.35); font-size:12px; color:var(--ink); max-width:calc(100vw - 24px) }
+.drp-body{ display:flex }
+.drp-presets{ display:flex; flex-direction:column; gap:2px; padding:12px; border-right:1px solid var(--border); min-width:130px }
+.drp-preset{ text-align:left; padding:7px 10px; border-radius:.55rem; font-weight:600; color:var(--ink-soft); white-space:nowrap }
+.drp-preset:hover{ background:var(--surface-2); color:var(--ink) }
+.drp-preset.active{ background:var(--accent-soft); color:var(--accent) }
+.drp-cal{ position:relative; padding:12px 14px }
+.drp-nav{ position:absolute; left:10px; right:10px; top:10px; display:flex; justify-content:space-between; pointer-events:none }
+.drp-arrow{ pointer-events:auto; width:30px; height:30px; border-radius:.6rem; font-size:18px; line-height:1; color:var(--ink); background:var(--surface-2); border:1px solid var(--border) }
+.drp-arrow:hover{ border-color:var(--accent); color:var(--accent) }
+.drp-months{ display:flex; gap:22px }
+.drp-month{ width:238px }
+.drp-title{ text-align:center; font-weight:800; font-size:13px; height:30px; line-height:30px; margin-bottom:6px }
+.drp-grid{ display:grid; grid-template-columns:repeat(7, 34px); row-gap:2px }
+.drp-dow span{ text-align:center; font-size:10.5px; font-weight:700; color:var(--ink-soft); padding-bottom:4px; text-transform:uppercase }
+.drp-day{ height:32px; font-weight:600; color:var(--ink); border-radius:.55rem; position:relative; font-variant-numeric:tabular-nums }
+.drp-day:hover{ background:var(--surface-2); outline:1px solid var(--accent) }
+.drp-day.today{ box-shadow:inset 0 -2px 0 var(--accent2) }
+.drp-day.in-range{ background:var(--accent-soft); color:var(--accent); border-radius:0 }
+.drp-day.start, .drp-day.end{ background:var(--accent); color:var(--accent-ink) }
+.drp-day.start:not(.end){ border-radius:.55rem 0 0 .55rem }
+.drp-day.end:not(.start){ border-radius:0 .55rem .55rem 0 }
+.drp-foot{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px; border-top:1px solid var(--border); flex-wrap:wrap }
+.drp-sel span{ color:var(--ink-soft) }
+@media (max-width:699px){
+  .drp-body{ flex-direction:column }
+  .drp-presets{ flex-direction:row; flex-wrap:wrap; border-right:none; border-bottom:1px solid var(--border); min-width:0 }
+  .drp-preset{ padding:5px 9px; background:var(--surface-2) }
+}
+
+/* ================= LEAD SUMMARY MOTION ================= */
+#viewLeadSummary > .la-filters{ position:relative; z-index:45 }
+@keyframes laEnter{ from{ opacity:0; transform:translateY(14px) } to{ opacity:1; transform:none } }
+@keyframes laCardIn{ from{ opacity:0; transform:translateY(12px) scale(.985) } to{ opacity:1; transform:none } }
+@keyframes laGrowY{ from{ transform:scaleY(0) } to{ transform:scaleY(1) } }
+@keyframes laGrowX{ from{ transform:scaleX(0) } to{ transform:scaleX(1) } }
+@keyframes laFade{ from{ opacity:0; transform:translateY(8px) } to{ opacity:1; transform:none } }
+@keyframes laFadeOnly{ from{ opacity:0 } to{ opacity:1 } }
+.la-enter{ animation:laEnter .55s cubic-bezier(.22,.8,.26,1) both; animation-delay:calc(var(--i,0) * 70ms) }
+#homeView .card.la-in{ animation:laCardIn .55s cubic-bezier(.22,.8,.26,1) both; animation-delay:calc(var(--i,0) * 45ms) }
+#homeView.la-quick .card.la-in{ animation-duration:.3s; animation-delay:calc(var(--i,0) * 15ms) }
+#la #homeView .card{ transition:box-shadow .2s ease, transform .2s ease, border-color .2s ease }
+#la #homeView .card:hover{ box-shadow:0 14px 30px -18px rgba(15,23,42,.45) }
+.la-chart .la-bar{ transform-box:fill-box; transform-origin:50% 100%; transition:opacity .18s ease, filter .18s ease }
+.la-chart.la-play .la-bar{ animation:laGrowY .7s cubic-bezier(.22,.8,.26,1) both; animation-delay:calc(220ms + var(--i,0) * (520ms / var(--n,10))) }
+.la-chart.la-play .la-val{ animation:laFadeOnly .4s ease both; animation-delay:calc(650ms + var(--i,0) * (520ms / var(--n,10))) }
+#homeView.la-quick .la-chart.la-play .la-bar{ animation-duration:.4s; animation-delay:calc(var(--i,0) * (200ms / var(--n,10))) }
+#homeView.la-quick .la-chart.la-play .la-val{ animation-delay:.3s }
+.la-chart.has-hover .la-bar{ opacity:.35 }
+.la-chart.has-hover .la-bar.active{ opacity:1; filter:brightness(1.08) drop-shadow(0 2px 4px rgba(15,23,42,.25)) }
+.la-chart .hit{ cursor:pointer }
+.hbar-fill.la-grow-x{ transform-origin:0 50%; animation:laGrowX .8s cubic-bezier(.22,.8,.26,1) both; animation-delay:calc(300ms + var(--i,0) * 40ms) }
+#homeView.la-quick .hbar-fill.la-grow-x{ animation-duration:.45s; animation-delay:0s }
+#matrixWrap.la-fade{ animation:laFade .45s cubic-bezier(.22,.8,.26,1) both }
+#matrixWrap.la-fade-quick{ animation:laFadeOnly .25s ease both }
+.la-tab{ transition:background-color .2s ease, color .2s ease, border-color .2s ease, transform .15s ease }
+.la-tab:active{ transform:scale(.97) }
+/* chart details box */
+.la-tip{ position:fixed; left:0; top:0; z-index:80; pointer-events:none; min-width:96px; max-width:260px;
+  background:var(--surface); color:var(--ink); border:1px solid var(--border); border-left:3px solid var(--accent);
+  border-radius:10px; padding:7px 11px; box-shadow:0 14px 32px -12px rgba(15,23,42,.45);
+  opacity:0; transition:opacity .16s ease, transform .12s cubic-bezier(.22,.8,.26,1); will-change:transform, opacity }
+.la-tip.show{ opacity:1 }
+.la-tip .tip-lbl{ font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.la-tip .tip-val{ font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; margin-top:1px }
+@media (prefers-reduced-motion: reduce){
+  .la-enter, #homeView .card.la-in, .la-chart.la-play .la-bar, .la-chart.la-play .la-val, .hbar-fill.la-grow-x, #matrixWrap.la-fade, #matrixWrap.la-fade-quick{ animation:none !important }
+  .la-tip{ transition:none }
+}
+@media print{ .la-enter, .la-in, .la-bar, .la-val, .hbar-fill, #matrixWrap{ animation:none !important; opacity:1 !important; transform:none !important } }

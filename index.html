@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>HomeLands Data Center</title>
+<link rel="stylesheet" href="css/base.css">
+</head>
+<body class="font-sans">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/modules/adset.css">
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9h13v-9"/><path d="M9.5 19v-5h5v5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c7 1 13-4 14-14-9 0-14 6-14 14Z"/><path d="M6 18c3-3 6-6 12-12"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10"/><path d="M4 12h16"/><path d="M4 17h7"/><circle class="icon-fill" cx="17" cy="7" r="1.6"/><circle class="icon-fill" cx="10" cy="17" r="1.6"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 8v5l-4 2v-7L4 5Z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 11.5 12 16l4.5-4.5"/><path d="M5 19h14"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M4 10h16"/><path d="M10 5v14"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l3 3v15H7Z"/><path d="M14 3v4h3"/><path d="M9.5 13h5"/><path d="M9.5 16.5h5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19 13.5A8.5 8.5 0 1 1 10.5 5 6.8 6.8 0 0 0 19 13.5Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.2M12 18.8V21M4.4 4.4l1.6 1.6M18 18l1.6 1.6M3 12h2.2M18.8 12H21M4.4 19.6l1.6-1.6M18 6l1.6-1.6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle class="icon-fill" cx="12" cy="8" r="1"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-4 3-6.5 7-6.5S19 16 19 20"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 4h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3c0 1-1 2-2 2-8 0-14-6-14-14 0-1 1-2 2-2Z"/></symbol>
+    <symbol id="i-handshake" viewBox="0 0 24 24"><path d="M3 11l4-3 5 3 5-3 4 3"/><path d="M8 11l3 3-2 2-3-3"/><path d="M16 11l-3 3 2 2 3-3"/></symbol>
+    <symbol id="i-headset" viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19v1a3 3 0 0 1-3 3h-2"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle class="icon-fill" cx="9" cy="10" r="1.6"/><path d="M4 17l5.5-5.5L13 15l2.5-2.5L20 17"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5"/><path d="M7.5 9.5 12 5l4.5 4.5"/><path d="M5 19h14"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle class="icon-fill" cx="12" cy="12" r="1.6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c0-3.5 2.7-5.7 6-5.7s6 2.2 6 5.7"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 6"/><path d="M17.5 14.2c2 .6 3.5 2.4 3.5 5.3"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6"/><path d="M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx=".6"/><rect x="10.5" y="6.5" width="3" height="11" rx=".6"/><rect x="15.5" y="13.5" width="3" height="4" rx=".6"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-plane" viewBox="0 0 24 24"><path d="M10.5 13.5 3 11l1.5-1.5 7.5 1L16.5 6a2 2 0 0 1 3 3L15 13.5l1 7.5-1.5 1.5-2.5-7.5-3 3V20l-1.5 1-1-3.5L3 16.5l1-1.5h2.5Z"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M10.5 21v-3h3v3"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-landmark" viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20.5h18"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8Z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8Z"/></symbol>
+    <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l8 4V5L7 9H5a1 1 0 0 0-1 1Z"/><path d="M18.5 9a4 4 0 0 1 0 6"/><path d="M8 15l1 5h2.5l-1-5"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 4 3 8.5l9 4.5 9-4.5Z"/><path d="M3 12.5l9 4.5 9-4.5"/><path d="M3 16.5l9 4.5 9-4.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19Z"/><path d="M12 10v4.5"/><circle class="icon-fill" cx="12" cy="17.2" r="1"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="1.5"/><path d="M7 14h10v6H7Z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-x-plain" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  </defs>
+</svg>
+
+  <header class="sticky z-30 border-b" style="top:env(safe-area-inset-top,0px); background:var(--surface); border-color:var(--border)">
+    <div class="max-w-[1680px] mx-auto gutter h-16 flex items-center gap-4">
+      <div class="flex items-center gap-3 cursor-pointer shrink-0" onclick="navigateToHome()">
+        <img src="data:image/webp;base64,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" alt="Home Lands" id="brandLogo" class="h-8 w-auto">
+        <div class="leading-tight hidden sm:block">
+          <div class="text-[10px] font-semibold uppercase tracking-wider" style="color:var(--ink-soft)">Data Center</div>
+        </div>
+      </div>
+
+      <div class="flex-1"></div>
+
+      <div class="relative w-full max-w-[13rem] hidden sm:block shrink-0">
+        <svg class="icon absolute left-3.5 top-1/2 -translate-y-1/2" style="font-size:0.8rem; color:var(--ink-soft)"><use href="#i-search"/></svg>
+        <input type="text" id="searchModulesInput" onfocus="navigateToHome()" onkeyup="filterModules()" placeholder="Search modules..." class="w-full pl-10 pr-4 py-2 rounded-xl text-sm focus:outline-none focus:ring-2" style="--tw-ring-color:var(--accent)">
+      </div>
+
+      <button onclick="openBgAdmin()" class="w-9 h-9 rounded-full btn-ghost flex items-center justify-center shrink-0" aria-label="Background image settings">
+        <svg class="icon" style="font-size:0.9rem"><use href="#i-image"/></svg>
+      </button>
+
+      <button onclick="toggleTheme()" class="w-9 h-9 rounded-full btn-ghost flex items-center justify-center shrink-0" aria-label="Toggle theme">
+        <svg id="themeIcon" class="icon" style="font-size:0.85rem"><use href="#i-moon"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- BACKGROUND IMAGE ADMIN MODAL -->
+  <div id="bgAdminOverlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(10,10,20,.55)" onclick="if(event.target===this) closeBgAdmin()">
+    <div class="card w-full max-w-md p-5 space-y-4" style="max-height:85vh; overflow-y:auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-semibold text-base flex items-center gap-2">
+          <svg class="icon" style="color:var(--accent)"><use href="#i-image"/></svg> Background Images
+        </h3>
+        <button onclick="closeBgAdmin()" class="w-8 h-8 rounded-full btn-ghost flex items-center justify-center" aria-label="Close">
+          <svg class="icon" style="font-size:0.8rem"><use href="#i-x-plain"/></svg>
+        </button>
+      </div>
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider mb-2" style="color:var(--ink-soft)">Background photos</div>
+        <label id="bgDropzone" class="dropzone flex flex-col items-center justify-center gap-2 py-6 rounded-xl text-xs font-semibold cursor-pointer transition-colors" style="border:1.5px dashed var(--border); color:var(--ink-soft)">
+          <svg class="icon" style="font-size:1.4rem"><use href="#i-upload"/></svg>
+          <span id="bgUploadLabel">Drag &amp; drop images, or click to choose</span>
+          <input type="file" id="bgFileInput" accept="image/*" multiple class="hidden" onchange="handleBgUpload(event.target.files)">
+        </label>
+        <p class="text-[11px] mt-2" style="color:var(--ink-soft)">Saved here, they rotate automatically for everyone who opens this page.</p>
+        <div id="bgImageList" class="grid grid-cols-3 gap-2 mt-3"></div>
+        <div id="bgAdminStatus" class="text-xs mt-2" style="color:var(--ink-soft)"></div>
+      </div>
+
+      <div class="pt-3 border-t" style="border-color:var(--border)">
+        <div class="text-[11px] font-semibold uppercase tracking-wider mb-2" style="color:var(--ink-soft)">Module icon size</div>
+        <div class="flex items-center gap-2">
+          <button onclick="setIconSize('s')" id="sizeBtn-s" class="size-btn btn-ghost">S</button>
+          <button onclick="setIconSize('m')" id="sizeBtn-m" class="size-btn btn-ghost">M</button>
+          <button onclick="setIconSize('l')" id="sizeBtn-l" class="size-btn btn-ghost">L</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="gradient-nav sticky z-20" style="top:calc(env(safe-area-inset-top,0px) + 4rem)">
+    <div class="max-w-[1680px] mx-auto gutter flex items-center gap-1 overflow-x-auto">
+      <button onclick="navigateToHome()" class="nav-item active shrink-0 flex flex-col items-center gap-1 px-4 py-3 text-xs font-semibold">
+        <svg class="icon" style="font-size:1.1rem"><use href="#i-house"/></svg><span>Home</span>
+      </button>
+    </div>
+    <!-- dropdown shown while the mouse is on a module in this bar -->
+    <div id="navMega" class="nav-mega" aria-hidden="true">
+      <div class="max-w-[1680px] mx-auto gutter"><div id="navMegaBody"></div></div>
+    </div>
+  </nav>
+
+  <main class="flex-1 max-w-[1680px] w-full mx-auto gutter py-6">
+
+    <!-- HOME -->
+    <section id="viewHome" class="home-page">
+      <!-- hero: headline left, project photo right -->
+      <div class="hero">
+        <div class="hero-grid" aria-hidden="true"></div>
+        <div class="hero-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+        <svg class="hero-skyline" viewBox="0 -20 1440 92" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <path id="skyPath" pathLength="1" d="M0 70 L0 40 L56 40 L56 70 L56 16 L96 16 L96 70 L101 70 L101 40 L149 40 L149 70 L149 24 L181 10 L213 24 L213 70 L213 48 L243 48 L243 37 L247 37 L247 48 L277 48 L277 70 L277 24 L341 24 L341 70 L341 10 L405 10 L405 70 L410 70 L410 32 L458 32 L458 70 L463 70 L463 48 L503 48 L503 70 L508 70 L508 48 L534 48 L534 37 L538 37 L538 48 L564 48 L564 70 L569 70 L569 10 L587 10 L587 -1 L591 -1 L591 10 L609 10 L609 70 L609 10 L681 10 L681 70 L681 24 L721 24 L721 70 L729 70 L729 32 L761 18 L793 32 L793 70 L793 40 L833 40 L833 70 L833 16 L905 16 L905 70 L913 70 L913 32 L985 32 L985 70 L990 70 L990 32 L1024 32 L1024 21 L1028 21 L1028 32 L1062 32 L1062 70 L1062 10 L1118 10 L1118 70 L1123 70 L1123 10 L1171 10 L1171 70 L1176 70 L1176 24 L1194 24 L1194 13 L1198 13 L1198 24 L1216 24 L1216 70 L1224 70 L1224 48 L1256 34 L1288 48 L1288 70 L1296 70 L1296 48 L1352 48 L1352 70 L1360 70 L1360 16 L1392 2 L1424 16 L1424 70 L1429 70 L1429 24 L1485 24 L1485 70 L1490 70 L1440 70"/>
+            <!-- colours slowly flow along the outline -->
+            <linearGradient id="skyStroke" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1440" y2="0" spreadMethod="reflect">
+              <stop offset="0" stop-color="#3b82f6"/><stop offset=".25" stop-color="#14b8a6"/>
+              <stop offset=".5" stop-color="#a855f7"/><stop offset=".75" stop-color="#f4792b"/><stop offset="1" stop-color="#d3af37"/>
+              <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="2880 0" dur="16s" repeatCount="indefinite"/>
+            </linearGradient>
+            <!-- faint glass fill under the outline so the buildings read as a city -->
+            <linearGradient id="skyFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#d3af37" stop-opacity=".16"/><stop offset="1" stop-color="#d3af37" stop-opacity="0"/>
+            </linearGradient>
+            <clipPath id="skyReveal"><rect class="sky-reveal" x="0" y="-40" width="1440" height="140"/></clipPath>
+            <filter id="skyGlow" x="-5%" y="-80%" width="110%" height="260%">
+              <feGaussianBlur stdDeviation="2.2" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <path class="sky-fill" clip-path="url(#skyReveal)" d="M0 70 L0 40 L56 40 L56 70 L56 16 L96 16 L96 70 L101 70 L101 40 L149 40 L149 70 L149 24 L181 10 L213 24 L213 70 L213 48 L243 48 L243 37 L247 37 L247 48 L277 48 L277 70 L277 24 L341 24 L341 70 L341 10 L405 10 L405 70 L410 70 L410 32 L458 32 L458 70 L463 70 L463 48 L503 48 L503 70 L508 70 L508 48 L534 48 L534 37 L538 37 L538 48 L564 48 L564 70 L569 70 L569 10 L587 10 L587 -1 L591 -1 L591 10 L609 10 L609 70 L609 10 L681 10 L681 70 L681 24 L721 24 L721 70 L729 70 L729 32 L761 18 L793 32 L793 70 L793 40 L833 40 L833 70 L833 16 L905 16 L905 70 L913 70 L913 32 L985 32 L985 70 L990 70 L990 32 L1024 32 L1024 21 L1028 21 L1028 32 L1062 32 L1062 70 L1062 10 L1118 10 L1118 70 L1123 70 L1123 10 L1171 10 L1171 70 L1176 70 L1176 24 L1194 24 L1194 13 L1198 13 L1198 24 L1216 24 L1216 70 L1224 70 L1224 48 L1256 34 L1288 48 L1288 70 L1296 70 L1296 48 L1352 48 L1352 70 L1360 70 L1360 16 L1392 2 L1424 16 L1424 70 L1429 70 L1429 24 L1485 24 L1485 70 L1490 70 L1440 70 Z"/>
+          <path class="sky-line" pathLength="1" d="M0 70 L0 40 L56 40 L56 70 L56 16 L96 16 L96 70 L101 70 L101 40 L149 40 L149 70 L149 24 L181 10 L213 24 L213 70 L213 48 L243 48 L243 37 L247 37 L247 48 L277 48 L277 70 L277 24 L341 24 L341 70 L341 10 L405 10 L405 70 L410 70 L410 32 L458 32 L458 70 L463 70 L463 48 L503 48 L503 70 L508 70 L508 48 L534 48 L534 37 L538 37 L538 48 L564 48 L564 70 L569 70 L569 10 L587 10 L587 -1 L591 -1 L591 10 L609 10 L609 70 L609 10 L681 10 L681 70 L681 24 L721 24 L721 70 L729 70 L729 32 L761 18 L793 32 L793 70 L793 40 L833 40 L833 70 L833 16 L905 16 L905 70 L913 70 L913 32 L985 32 L985 70 L990 70 L990 32 L1024 32 L1024 21 L1028 21 L1028 32 L1062 32 L1062 70 L1062 10 L1118 10 L1118 70 L1123 70 L1123 10 L1171 10 L1171 70 L1176 70 L1176 24 L1194 24 L1194 13 L1198 13 L1198 24 L1216 24 L1216 70 L1224 70 L1224 48 L1256 34 L1288 48 L1288 70 L1296 70 L1296 48 L1352 48 L1352 70 L1360 70 L1360 16 L1392 2 L1424 16 L1424 70 L1429 70 L1429 24 L1485 24 L1485 70 L1490 70 L1440 70"/>
+          <g class="sky-comet" style="--c:#ffd27a">
+            <use href="#skyPath" class="c-layer" style="--L:0.1; stroke-width:2.4; opacity:0.35"/>
+            <use href="#skyPath" class="c-layer" style="--L:0.045; stroke-width:2.6; opacity:0.7"/>
+            <use href="#skyPath" class="c-layer" style="--L:0.012; stroke-width:3.4; opacity:1"/>
+          </g>
+          <g class="sky-runner" style="--c:#5eead4; --rdur:6s; --rdel:4.9s">
+            <use href="#skyPath" class="r-layer" style="stroke-width:2.2; opacity:0.3"/>
+            <use href="#skyPath" class="r-layer" style="stroke-width:2.4; opacity:0.65"/>
+            <use href="#skyPath" class="r-layer" style="stroke-width:3.2; opacity:1"/>
+          </g>
+          <g class="sky-runner" style="--c:#f472b6; --rdur:8s; --rdel:7.6s">
+            <use href="#skyPath" class="r-layer" style="stroke-width:2.2; opacity:0.3"/>
+            <use href="#skyPath" class="r-layer" style="stroke-width:2.4; opacity:0.65"/>
+            <use href="#skyPath" class="r-layer" style="stroke-width:3.2; opacity:1"/>
+          </g>
+<g class="sky-windows" clip-path="url(#skyReveal)">
+            <rect x="7" y="48" width="4" height="5" rx="1" style="animation-delay:-4.93s; animation-duration:3.4s"/>
+            <rect x="37" y="48" width="4" height="5" rx="1" style="animation-delay:-0.52s; animation-duration:4.7s"/>
+            <rect x="17" y="58" width="4" height="5" rx="1" style="animation-delay:-3.39s; animation-duration:6.8s"/>
+            <rect x="47" y="58" width="4" height="5" rx="1" style="animation-delay:-3.51s; animation-duration:3.2s"/>
+            <rect x="73" y="24" width="4" height="5" rx="1" style="animation-delay:-0.71s; animation-duration:4.2s"/>
+            <rect x="63" y="34" width="4" height="5" rx="1" style="animation-delay:-3.49s; animation-duration:5.6s"/>
+            <rect x="63" y="44" width="4" height="5" rx="1" style="animation-delay:-0.36s; animation-duration:3.8s"/>
+            <rect x="138" y="58" width="4" height="5" rx="1" style="animation-delay:-2.51s; animation-duration:6.0s"/>
+            <rect x="186" y="52" width="4" height="5" rx="1" style="animation-delay:-4.21s; animation-duration:5.6s"/>
+            <rect x="196" y="62" width="4" height="5" rx="1" style="animation-delay:-2.77s; animation-duration:3.7s"/>
+            <rect x="314" y="42" width="4" height="5" rx="1" style="animation-delay:-1.06s; animation-duration:3.9s"/>
+            <rect x="314" y="52" width="4" height="5" rx="1" style="animation-delay:-2.51s; animation-duration:4.5s"/>
+            <rect x="368" y="18" width="4" height="5" rx="1" style="animation-delay:-3.81s; animation-duration:3.2s"/>
+            <rect x="378" y="18" width="4" height="5" rx="1" style="animation-delay:-1.25s; animation-duration:3.6s"/>
+            <rect x="348" y="28" width="4" height="5" rx="1" style="animation-delay:-0.0s; animation-duration:3.6s"/>
+            <rect x="358" y="28" width="4" height="5" rx="1" style="animation-delay:-2.18s; animation-duration:3.1s"/>
+            <rect x="388" y="28" width="4" height="5" rx="1" style="animation-delay:-1.51s; animation-duration:4.4s"/>
+            <rect x="358" y="38" width="4" height="5" rx="1" style="animation-delay:-5.09s; animation-duration:7.0s"/>
+            <rect x="388" y="38" width="4" height="5" rx="1" style="animation-delay:-0.61s; animation-duration:4.4s"/>
+            <rect x="368" y="48" width="4" height="5" rx="1" style="animation-delay:-0.14s; animation-duration:6.8s"/>
+            <rect x="388" y="48" width="4" height="5" rx="1" style="animation-delay:-3.26s; animation-duration:3.1s"/>
+            <rect x="480" y="56" width="4" height="5" rx="1" style="animation-delay:-3.63s; animation-duration:4.4s"/>
+            <rect x="525" y="56" width="4" height="5" rx="1" style="animation-delay:-1.23s; animation-duration:5.5s"/>
+            <rect x="596" y="18" width="4" height="5" rx="1" style="animation-delay:-5.33s; animation-duration:4.7s"/>
+            <rect x="586" y="28" width="4" height="5" rx="1" style="animation-delay:-5.68s; animation-duration:5.9s"/>
+            <rect x="586" y="38" width="4" height="5" rx="1" style="animation-delay:-0.95s; animation-duration:7.0s"/>
+            <rect x="596" y="38" width="4" height="5" rx="1" style="animation-delay:-3.54s; animation-duration:4.9s"/>
+            <rect x="596" y="58" width="4" height="5" rx="1" style="animation-delay:-3.29s; animation-duration:3.1s"/>
+            <rect x="646" y="18" width="4" height="5" rx="1" style="animation-delay:-1.51s; animation-duration:4.2s"/>
+            <rect x="636" y="28" width="4" height="5" rx="1" style="animation-delay:-5.46s; animation-duration:4.4s"/>
+            <rect x="666" y="38" width="4" height="5" rx="1" style="animation-delay:-2.64s; animation-duration:3.7s"/>
+            <rect x="616" y="48" width="4" height="5" rx="1" style="animation-delay:-4.8s; animation-duration:3.7s"/>
+            <rect x="636" y="58" width="4" height="5" rx="1" style="animation-delay:-3.36s; animation-duration:4.0s"/>
+            <rect x="708" y="32" width="4" height="5" rx="1" style="animation-delay:-1.66s; animation-duration:5.0s"/>
+            <rect x="708" y="62" width="4" height="5" rx="1" style="animation-delay:-2.69s; animation-duration:4.7s"/>
+            <rect x="746" y="40" width="4" height="5" rx="1" style="animation-delay:-4.02s; animation-duration:6.1s"/>
+            <rect x="766" y="40" width="4" height="5" rx="1" style="animation-delay:-4.3s; animation-duration:5.6s"/>
+            <rect x="776" y="40" width="4" height="5" rx="1" style="animation-delay:-5.3s; animation-duration:6.9s"/>
+            <rect x="736" y="50" width="4" height="5" rx="1" style="animation-delay:-5.72s; animation-duration:4.6s"/>
+            <rect x="776" y="50" width="4" height="5" rx="1" style="animation-delay:-2.59s; animation-duration:5.1s"/>
+            <rect x="746" y="60" width="4" height="5" rx="1" style="animation-delay:-1.91s; animation-duration:5.9s"/>
+            <rect x="756" y="60" width="4" height="5" rx="1" style="animation-delay:-3.32s; animation-duration:4.8s"/>
+            <rect x="766" y="60" width="4" height="5" rx="1" style="animation-delay:-1.99s; animation-duration:5.5s"/>
+            <rect x="800" y="48" width="4" height="5" rx="1" style="animation-delay:-1.59s; animation-duration:3.2s"/>
+            <rect x="800" y="58" width="4" height="5" rx="1" style="animation-delay:-2.53s; animation-duration:6.6s"/>
+            <rect x="850" y="24" width="4" height="5" rx="1" style="animation-delay:-0.35s; animation-duration:5.8s"/>
+            <rect x="870" y="24" width="4" height="5" rx="1" style="animation-delay:-5.63s; animation-duration:5.5s"/>
+            <rect x="890" y="24" width="4" height="5" rx="1" style="animation-delay:-5.14s; animation-duration:3.3s"/>
+            <rect x="840" y="44" width="4" height="5" rx="1" style="animation-delay:-3.16s; animation-duration:4.0s"/>
+            <rect x="850" y="44" width="4" height="5" rx="1" style="animation-delay:-0.97s; animation-duration:3.2s"/>
+            <rect x="860" y="44" width="4" height="5" rx="1" style="animation-delay:-1.87s; animation-duration:4.2s"/>
+            <rect x="840" y="54" width="4" height="5" rx="1" style="animation-delay:-2.08s; animation-duration:3.1s"/>
+            <rect x="860" y="54" width="4" height="5" rx="1" style="animation-delay:-4.4s; animation-duration:5.2s"/>
+            <rect x="870" y="54" width="4" height="5" rx="1" style="animation-delay:-2.85s; animation-duration:6.7s"/>
+            <rect x="880" y="54" width="4" height="5" rx="1" style="animation-delay:-4.91s; animation-duration:4.7s"/>
+            <rect x="930" y="50" width="4" height="5" rx="1" style="animation-delay:-0.78s; animation-duration:3.3s"/>
+            <rect x="960" y="50" width="4" height="5" rx="1" style="animation-delay:-0.51s; animation-duration:6.4s"/>
+            <rect x="970" y="60" width="4" height="5" rx="1" style="animation-delay:-2.67s; animation-duration:4.1s"/>
+            <rect x="1027" y="40" width="4" height="5" rx="1" style="animation-delay:-2.29s; animation-duration:4.9s"/>
+            <rect x="1047" y="40" width="4" height="5" rx="1" style="animation-delay:-3.03s; animation-duration:3.0s"/>
+            <rect x="1007" y="50" width="4" height="5" rx="1" style="animation-delay:-2.4s; animation-duration:3.2s"/>
+            <rect x="1017" y="50" width="4" height="5" rx="1" style="animation-delay:-1.83s; animation-duration:3.9s"/>
+            <rect x="1069" y="18" width="4" height="5" rx="1" style="animation-delay:-4.95s; animation-duration:5.9s"/>
+            <rect x="1109" y="28" width="4" height="5" rx="1" style="animation-delay:-4.12s; animation-duration:6.2s"/>
+            <rect x="1099" y="38" width="4" height="5" rx="1" style="animation-delay:-0.25s; animation-duration:5.5s"/>
+            <rect x="1089" y="48" width="4" height="5" rx="1" style="animation-delay:-0.11s; animation-duration:5.1s"/>
+            <rect x="1079" y="58" width="4" height="5" rx="1" style="animation-delay:-5.6s; animation-duration:6.6s"/>
+            <rect x="1089" y="58" width="4" height="5" rx="1" style="animation-delay:-3.16s; animation-duration:6.0s"/>
+            <rect x="1130" y="28" width="4" height="5" rx="1" style="animation-delay:-5.46s; animation-duration:4.1s"/>
+            <rect x="1140" y="28" width="4" height="5" rx="1" style="animation-delay:-3.8s; animation-duration:3.8s"/>
+            <rect x="1160" y="38" width="4" height="5" rx="1" style="animation-delay:-2.89s; animation-duration:4.9s"/>
+            <rect x="1140" y="48" width="4" height="5" rx="1" style="animation-delay:-1.31s; animation-duration:5.0s"/>
+            <rect x="1203" y="42" width="4" height="5" rx="1" style="animation-delay:-5.67s; animation-duration:3.8s"/>
+            <rect x="1193" y="52" width="4" height="5" rx="1" style="animation-delay:-3.14s; animation-duration:6.8s"/>
+            <rect x="1203" y="52" width="4" height="5" rx="1" style="animation-delay:-4.92s; animation-duration:5.0s"/>
+            <rect x="1303" y="56" width="4" height="5" rx="1" style="animation-delay:-4.5s; animation-duration:6.4s"/>
+            <rect x="1313" y="56" width="4" height="5" rx="1" style="animation-delay:-5.56s; animation-duration:5.9s"/>
+            <rect x="1407" y="24" width="4" height="5" rx="1" style="animation-delay:-3.97s; animation-duration:5.5s"/>
+            <rect x="1367" y="34" width="4" height="5" rx="1" style="animation-delay:-5.83s; animation-duration:4.7s"/>
+            <rect x="1367" y="44" width="4" height="5" rx="1" style="animation-delay:-4.57s; animation-duration:4.6s"/>
+            <rect x="1397" y="44" width="4" height="5" rx="1" style="animation-delay:-0.48s; animation-duration:6.7s"/>
+            <rect x="1377" y="54" width="4" height="5" rx="1" style="animation-delay:-5.22s; animation-duration:4.9s"/>
+            <rect x="1407" y="54" width="4" height="5" rx="1" style="animation-delay:-2.49s; animation-duration:4.1s"/>
+            <rect x="1466" y="32" width="4" height="5" rx="1" style="animation-delay:-0.97s; animation-duration:3.8s"/>
+            <rect x="1436" y="52" width="4" height="5" rx="1" style="animation-delay:-1.15s; animation-duration:3.4s"/>
+            <rect x="1456" y="52" width="4" height="5" rx="1" style="animation-delay:-1.43s; animation-duration:4.0s"/>
+          </g>
+        </svg>
+        <div class="hero-text">
+          <div class="eyebrow text-xs">Home Lands · Data Center</div>
+          <h1 class="font-display hero-title">Every lead, call and customer in one place</h1>
+          <p class="hero-sub">Daily lead matrices, call results, relevancy checks and customer records for every Home Lands project, ready to filter, print and download.</p>
+          <div class="hero-actions">
+            <button onclick="document.getElementById('modulesGrid').scrollIntoView({behavior:'smooth', block:'center'})" class="btn-ghost px-5 py-2.5 rounded-xl text-sm inline-flex items-center gap-2">
+              All reports<svg class="icon" style="font-size:.75rem"><use href="#i-chevron"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="hero-media" data-photo="0"></div>
+      </div>
+
+      <!-- modules: one light row of icons -->
+      <div id="modulesGrid" class="feature-row"></div>
+    </section>
+
+    <!-- MODULE REPORTS -->
+    <section id="viewModuleReports" class="hidden space-y-6">
+      <button onclick="navigateToHome()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl btn-ghost font-semibold text-xs active:scale-95">
+        <svg class="icon" style="font-size:10px"><use href="#i-arrow-left"/></svg><span>Back</span>
+      </button>
+
+      <div id="reportsMenu"></div>
+    </section>
+
+    <!-- REPORT DETAIL -->
+    <section id="viewReportDetail" class="hidden space-y-6 mod-accent">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <button onclick="navigateToModule(currentModuleId)" class="self-start inline-flex items-center gap-2 px-4 py-2 rounded-xl btn-ghost font-semibold text-xs active:scale-95">
+          <svg class="icon" style="font-size:10px"><use href="#i-arrow-left"/></svg><span id="btnBackToModuleLabel">Back</span>
+        </button>
+        <span id="activeModuleBadge" class="text-xs font-semibold px-3 py-1 chip rounded-full"></span>
+      </div>
+
+      <div class="card p-5">
+        <h2 id="reportTitle" class="font-display text-xl font-semibold"></h2>
+        <p id="reportDesc" class="text-sm mt-1" style="color:var(--ink-soft)"></p>
+        <div id="reportSourceNote" class="mt-2 hidden flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <div class="card p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between border-b pb-2" style="border-color:var(--border)">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider" style="color:var(--ink-soft)">
+            <svg class="icon" style="color:var(--accent)"><use href="#i-sliders"/></svg><span>Filters</span>
+          </div>
+          <button onclick="resetReportFilters()" class="text-xs font-medium flex items-center gap-1" style="color:var(--ink-soft)">
+            <svg class="icon"><use href="#i-reset"/></svg> Reset
+          </button>
+        </div>
+
+        <div id="inlineFilterRow" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t" style="border-color:var(--border)">
+          <div id="activeFilterSummaryText" class="text-xs" style="color:var(--ink-soft)"></div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <button onclick="applyFiltersAndRecalculate()" class="w-full sm:w-auto px-4 py-2 btn-ghost rounded-xl text-xs font-semibold active:scale-95 flex items-center justify-center gap-1.5">
+              <svg class="icon"><use href="#i-filter"/></svg><span>Apply</span>
+            </button>
+            <button onclick="exportToExcel()" class="w-full sm:w-auto px-5 py-2 btn-primary rounded-xl text-xs font-semibold active:scale-95 flex items-center justify-center gap-2">
+              <svg class="icon" style="font-size:0.85rem"><use href="#i-download"/></svg><span>Download Excel</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card overflow-hidden">
+        <div class="px-5 py-3.5 border-b flex items-center justify-between" style="border-color:var(--border)">
+          <h3 class="text-sm font-bold flex items-center gap-2">
+            <svg class="icon" style="color:var(--accent)"><use href="#i-table"/></svg><span id="tableTitle">Summary</span>
+          </h3>
+          <div class="flex items-center gap-2">
+            <div class="relative">
+              <svg class="icon absolute left-2.5 top-1/2 -translate-y-1/2" style="font-size:0.7rem; color:var(--ink-soft)"><use href="#i-search"/></svg>
+              <input type="text" id="tableSearchInput" oninput="applyFiltersAndRecalculate()" placeholder="Search rows..." class="w-36 sm:w-48 pl-7 pr-2 py-1.5 rounded-lg text-xs focus:outline-none">
+            </div>
+            <span id="rowCountBadge" class="text-xs font-semibold px-2.5 py-1 chip rounded-md whitespace-nowrap"></span>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table id="summaryTable" class="w-full text-left border-collapse">
+            <thead id="tableHead" class="text-xs font-bold uppercase tracking-wider"></thead>
+            <tbody id="tableBody" class="divide-y text-sm" style="border-color:var(--border)"></tbody>
+            <tfoot id="tableFoot" class="font-bold border-t-2 text-sm" style="border-color:var(--border)"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- module pages (Lead Summary, AdSet Generator, ...) are added here by js/modules/*.js -->
+    <div id="moduleViews" hidden></div>
+
+  </main>
+  <div id="printArea"></div>
+  <div id="tip" class="la-tip" role="tooltip"></div>
+
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none" style="right:max(1.25rem, env(safe-area-inset-right,0px))"></div>
+
+<!-- shared code: sample data, filter helpers and the module list -->
+<script src="js/core.js"></script>
+<!-- one file per module: menu topics, reports and the module's own page -->
+<script src="js/modules/leads.js"></script>
+<script src="js/modules/calls.js"></script>
+<script src="js/modules/relevancy.js"></script>
+<script src="js/modules/customers.js"></script>
+<script src="js/modules/master.js"></script>
+<script src="js/modules/event.js"></script>
+<script src="js/modules/adset.js"></script>
+<!-- the site itself: Home page, menus, report pages, theme, photos -->
+<script src="js/app.js"></script>
+</body>
+</html>
