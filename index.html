@@ -60,12 +60,25 @@
   </defs>
 </svg>
 
-  <header class="sticky z-30 border-b" style="top:env(safe-area-inset-top,0px); background:var(--surface); border-color:var(--border)">
+  <header class="topbar sticky z-30" style="top:env(safe-area-inset-top,0px)">
     <div class="max-w-[1680px] mx-auto gutter h-16 flex items-center gap-4">
       <div class="flex items-center gap-3 cursor-pointer shrink-0" onclick="navigateToHome()">
         <img src="data:image/webp;base64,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" alt="Home Lands" id="brandLogo" class="h-8 w-auto">
         <div class="leading-tight hidden sm:block">
           <div class="text-[10px] font-semibold uppercase tracking-wider" style="color:var(--ink-soft)">Data Center</div>
+        </div>
+      </div>
+
+      <!-- main links -->
+      <div class="tb-links">
+        <button type="button" class="tb-link active" data-nav="home" onclick="navigateToHome()">
+          <svg class="icon"><use href="#i-house"/></svg><span>Home</span>
+        </button>
+        <div class="tb-dd" id="tbModules">
+          <button type="button" class="tb-link" data-nav="modules" aria-haspopup="true" aria-expanded="false" onclick="toggleTopModules()">
+            <svg class="icon"><use href="#i-layers"/></svg><span>Modules</span><svg class="icon tb-caret"><use href="#i-chevron"/></svg>
+          </button>
+          <div class="tb-menu" id="tbModulesMenu" role="menu"></div>
         </div>
       </div>
 
@@ -76,61 +89,17 @@
         <input type="text" id="searchModulesInput" onfocus="navigateToHome()" onkeyup="filterModules()" placeholder="Search modules..." class="w-full pl-10 pr-4 py-2 rounded-xl text-sm focus:outline-none focus:ring-2" style="--tw-ring-color:var(--accent)">
       </div>
 
-      <button onclick="openBgAdmin()" class="w-9 h-9 rounded-full btn-ghost flex items-center justify-center shrink-0" aria-label="Background image settings">
-        <svg class="icon" style="font-size:0.9rem"><use href="#i-image"/></svg>
-      </button>
 
       <button onclick="toggleTheme()" class="w-9 h-9 rounded-full btn-ghost flex items-center justify-center shrink-0" aria-label="Toggle theme">
         <svg id="themeIcon" class="icon" style="font-size:0.85rem"><use href="#i-moon"/></svg>
       </button>
     </div>
+    <div class="topbar-line gradient-nav" aria-hidden="true"></div>
+    <!-- old module dropdown, kept empty (not shown) -->
+    <div id="navMega" class="nav-mega" aria-hidden="true" hidden><div id="navMegaBody"></div></div>
   </header>
 
-  <!-- BACKGROUND IMAGE ADMIN MODAL -->
-  <div id="bgAdminOverlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(10,10,20,.55)" onclick="if(event.target===this) closeBgAdmin()">
-    <div class="card w-full max-w-md p-5 space-y-4" style="max-height:85vh; overflow-y:auto">
-      <div class="flex items-center justify-between">
-        <h3 class="font-display font-semibold text-base flex items-center gap-2">
-          <svg class="icon" style="color:var(--accent)"><use href="#i-image"/></svg> Background Images
-        </h3>
-        <button onclick="closeBgAdmin()" class="w-8 h-8 rounded-full btn-ghost flex items-center justify-center" aria-label="Close">
-          <svg class="icon" style="font-size:0.8rem"><use href="#i-x-plain"/></svg>
-        </button>
-      </div>
-      <div>
-        <div class="text-[11px] font-semibold uppercase tracking-wider mb-2" style="color:var(--ink-soft)">Background photos</div>
-        <label id="bgDropzone" class="dropzone flex flex-col items-center justify-center gap-2 py-6 rounded-xl text-xs font-semibold cursor-pointer transition-colors" style="border:1.5px dashed var(--border); color:var(--ink-soft)">
-          <svg class="icon" style="font-size:1.4rem"><use href="#i-upload"/></svg>
-          <span id="bgUploadLabel">Drag &amp; drop images, or click to choose</span>
-          <input type="file" id="bgFileInput" accept="image/*" multiple class="hidden" onchange="handleBgUpload(event.target.files)">
-        </label>
-        <p class="text-[11px] mt-2" style="color:var(--ink-soft)">Saved here, they rotate automatically for everyone who opens this page.</p>
-        <div id="bgImageList" class="grid grid-cols-3 gap-2 mt-3"></div>
-        <div id="bgAdminStatus" class="text-xs mt-2" style="color:var(--ink-soft)"></div>
-      </div>
 
-      <div class="pt-3 border-t" style="border-color:var(--border)">
-        <div class="text-[11px] font-semibold uppercase tracking-wider mb-2" style="color:var(--ink-soft)">Module icon size</div>
-        <div class="flex items-center gap-2">
-          <button onclick="setIconSize('s')" id="sizeBtn-s" class="size-btn btn-ghost">S</button>
-          <button onclick="setIconSize('m')" id="sizeBtn-m" class="size-btn btn-ghost">M</button>
-          <button onclick="setIconSize('l')" id="sizeBtn-l" class="size-btn btn-ghost">L</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <nav class="gradient-nav sticky z-20" style="top:calc(env(safe-area-inset-top,0px) + 4rem)">
-    <div class="max-w-[1680px] mx-auto gutter flex items-center gap-1 overflow-x-auto">
-      <button onclick="navigateToHome()" class="nav-item active shrink-0 flex flex-col items-center gap-1 px-4 py-3 text-xs font-semibold">
-        <svg class="icon" style="font-size:1.1rem"><use href="#i-house"/></svg><span>Home</span>
-      </button>
-    </div>
-    <!-- dropdown shown while the mouse is on a module in this bar -->
-    <div id="navMega" class="nav-mega" aria-hidden="true">
-      <div class="max-w-[1680px] mx-auto gutter"><div id="navMegaBody"></div></div>
-    </div>
-  </nav>
 
   <main class="flex-1 max-w-[1680px] w-full mx-auto gutter py-6">
 
@@ -364,6 +333,8 @@
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none" style="right:max(1.25rem, env(safe-area-inset-right,0px))"></div>
 
 <!-- shared code: sample data, filter helpers and the module list -->
+<!-- photos for the Home page: put image files in the images folder and list them in images/photos.js -->
+<script src="images/photos.js"></script>
 <script src="js/core.js"></script>
 <!-- one file per module: menu topics, reports and the module's own page -->
 <script src="js/modules/leads.js"></script>

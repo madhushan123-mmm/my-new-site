@@ -70,13 +70,15 @@ function toggleTheme(){
   updateThemeIcon();
 }
 
-const PROJECT_PHOTOS = [];
+// Photos come from the "images" folder next to index.html. The file names are listed in images/photos.js.
+const PROJECT_PHOTOS = (Array.isArray(window.HOME_PHOTOS) ? window.HOME_PHOTOS : [])
+  .map(f => String(f).trim()).filter(Boolean)
+  .map(f => /^(https?:|data:|\/|images\/)/i.test(f) ? f : 'images/' + encodeURI(f))
+  .map(f => { try{ return new URL(f, document.baseURI).href; }catch(e){ return f; } });   // full address, so CSS backgrounds find it too
 
 let bgImages = PROJECT_PHOTOS.slice();
-let bgImageIds = [];
 let bgRotateTimer = null;
 let bgCursor = 0;
-let dbRef = null, assetsRef = null, userRef = null;
 
 // distance from the top of the page to the hero (header + top bar), so the hero can fill the rest of the screen
 function measureHeroTop(){
@@ -88,11 +90,11 @@ window.addEventListener('resize', measureHeroTop);
 
 window.onload = () => {
   renderModulesGrid(ENTERPRISE_MODULES);
+  renderTopModules();
   measureHeroTop();
   setActiveNav(null);
   startBackgroundRotation();
   applyIconSize(localGet('homelands_icon_size', 'm'));
-  initCapabilities();
 };
 
 let bgActiveLayer = null;
@@ -132,232 +134,6 @@ function localSet(key, val){
   try{ localStorage.setItem(key, val); }catch(e){}
 }
 
-async function initCapabilities(){
-  if(typeof claude === 'undefined' || !claude.use){ startLocalBgMode(); return; }
-  try{
-    dbRef = await claude.use('db');
-    assetsRef = await claude.use('assets');
-    userRef = await claude.use('user');
-  }catch(e){ dbRef = null; assetsRef = null; }
-  if(!dbRef || !assetsRef){ dbRef = null; assetsRef = null; startLocalBgMode(); return; }
-
-  try{
-    dbRef.doc('settings/background').onSnapshot(snap => {
-      const ids = (snap.exists && Array.isArray(snap.data().images)) ? snap.data().images : [];
-      bgImageIds = ids;
-      bgImages = ids.length ? ids.map(id => '/_blob/' + id) : PROJECT_PHOTOS.slice();
-      startBackgroundRotation();
-      renderBgThumbs();
-    }, () => {});
-  }catch(e){}
-
-  try{
-    dbRef.doc('settings/ui').onSnapshot(snap => {
-      if(snap.exists && snap.data().iconSize) applyIconSize(snap.data().iconSize);
-    }, () => {});
-  }catch(e){}
-}
-
-// ================= LOCAL BACKGROUND STORAGE (downloaded file) =================
-// When the page runs outside its published link, photos are kept in this browser's IndexedDB.
-let bgLocalMode = false;
-let bgLocalItems = []; // [{id, url}]
-let bgMemoryStore = []; // used only if IndexedDB is unavailable: [{id, blob}]
-let bgIdbOk = true;
-
-function bgIdb(){
-  return new Promise((resolve, reject) => {
-    try{
-      const req = indexedDB.open('homelands_bg', 1);
-      req.onupgradeneeded = () => req.result.createObjectStore('images', { keyPath:'id' });
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    }catch(e){ reject(e); }
-  });
-}
-async function bgIdbRun(mode, fn){
-  const db = await bgIdb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction('images', mode);
-    const store = tx.objectStore('images');
-    const req = fn(store);
-    tx.oncomplete = () => resolve(req ? req.result : undefined);
-    tx.onerror = () => reject(tx.error);
-  });
-}
-async function localBgAll(){
-  if(bgIdbOk){
-    try{ return (await bgIdbRun('readonly', st => st.getAll())) || []; }
-    catch(e){ bgIdbOk = false; }
-  }
-  return bgMemoryStore.slice();
-}
-async function localBgPut(item){
-  if(bgIdbOk){
-    try{ await bgIdbRun('readwrite', st => st.put(item)); return; }
-    catch(e){ bgIdbOk = false; }
-  }
-  bgMemoryStore.push(item);
-}
-async function localBgDelete(id){
-  if(bgIdbOk){
-    try{ await bgIdbRun('readwrite', st => st.delete(id)); return; }
-    catch(e){ bgIdbOk = false; }
-  }
-  bgMemoryStore = bgMemoryStore.filter(x => x.id !== id);
-}
-
-function shrinkImage(file, maxSide = 2200, quality = 0.85){
-  return new Promise(resolve => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-      const c = document.createElement('canvas');
-      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      c.toBlob(b => resolve(b || file), 'image/jpeg', quality);
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
-    img.src = url;
-  });
-}
-
-async function refreshLocalBg(){
-  bgLocalItems.forEach(it => URL.revokeObjectURL(it.url));
-  const rows = (await localBgAll()).sort((a, b) => (a.added || 0) - (b.added || 0));
-  bgLocalItems = rows.map(r => ({ id: r.id, url: URL.createObjectURL(r.blob) }));
-  bgImageIds = bgLocalItems.map(it => it.id);
-  bgImages = bgLocalItems.length ? bgLocalItems.map(it => it.url) : PROJECT_PHOTOS.slice();
-  startBackgroundRotation();
-  renderBgThumbs();
-}
-
-async function startLocalBgMode(){
-  bgLocalMode = true;
-  await refreshLocalBg();
-}
-
-async function uploadLocalBgFiles(files){
-  const status = document.getElementById('bgAdminStatus');
-  if(status) status.textContent = `Saving ${files.length} image${files.length > 1 ? 's' : ''}...`;
-  let added = 0;
-  for(const file of files){
-    try{
-      const blob = await shrinkImage(file);
-      await localBgPut({ id: 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), blob, added: Date.now() + added });
-      added++;
-    }catch(e){}
-  }
-  await refreshLocalBg();
-  if(status && added) status.textContent = `Added ${added} photo${added > 1 ? 's' : ''}.` + (bgIdbOk ? '' : ' (This browser blocks storage here, so they will clear when you close the page.)');
-  const input = document.getElementById('bgFileInput');
-  if(input) input.value = '';
-}
-
-// ================= BACKGROUND IMAGE ADMIN =================
-function openBgAdmin(){
-  document.getElementById('bgAdminOverlay').classList.remove('hidden');
-  renderBgThumbs();
-}
-function closeBgAdmin(){
-  document.getElementById('bgAdminOverlay').classList.add('hidden');
-}
-
-function renderBgThumbs(){
-  const list = document.getElementById('bgImageList');
-  const status = document.getElementById('bgAdminStatus');
-  if(!list) return;
-  if(bgLocalMode){
-    status.textContent = bgLocalItems.length
-      ? `${bgLocalItems.length} photo${bgLocalItems.length > 1 ? 's' : ''} rotating. Saved in this browser on this computer only.`
-      : 'No photos added yet. Photos you add here are saved in this browser on this computer.';
-    list.innerHTML = bgLocalItems.map(it => `
-      <div class="bg-thumb">
-        <img src="${it.url}" alt="">
-        <button onclick="removeBgImage('${it.id}')" aria-label="Remove"><svg class="icon" style="font-size:0.6rem"><use href="#i-x-plain"/></svg></button>
-      </div>
-    `).join('');
-    return;
-  }
-  if(!assetsRef || !dbRef){
-    list.innerHTML = '';
-    status.textContent = 'Loading…';
-    return;
-  }
-  status.textContent = bgImageIds.length
-    ? `${bgImageIds.length} photo${bgImageIds.length > 1 ? 's' : ''} rotating.`
-    : 'No photos added yet — add some above.';
-  list.innerHTML = bgImageIds.map(id => `
-    <div class="bg-thumb">
-      <img src="/_blob/${id}" alt="">
-      <button onclick="removeBgImage('${id}')" aria-label="Remove"><svg class="icon" style="font-size:0.6rem"><use href="#i-x-plain"/></svg></button>
-    </div>
-  `).join('');
-}
-
-function handleBgUpload(fileList){
-  const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
-  if(files.length) uploadBgFiles(files);
-}
-
-async function uploadBgFiles(files){
-  const status = document.getElementById('bgAdminStatus');
-  if(bgLocalMode) return uploadLocalBgFiles(files);
-  if(!assetsRef || !dbRef){
-    if(status) status.textContent = 'Still connecting — try again in a moment.';
-    return;
-  }
-  if(status) status.textContent = `Uploading ${files.length} image${files.length > 1 ? 's' : ''}...`;
-  const newIds = [];
-  for(const file of files){
-    try{
-      const res = await assetsRef.upload(file);
-      newIds.push(res.id);
-    }catch(e){
-      if(status) status.textContent = 'One upload failed: ' + (e && e.code ? e.code : 'unknown error');
-    }
-  }
-  if(newIds.length){
-    const merged = bgImageIds.concat(newIds);
-    try{
-      await dbRef.doc('settings/background').set({ images: merged });
-      if(status) status.textContent = `Added ${newIds.length} photo${newIds.length > 1 ? 's' : ''}.`;
-    }catch(e){
-      if(status) status.textContent = 'Could not save — try again.';
-    }
-  }
-  const input = document.getElementById('bgFileInput');
-  if(input) input.value = '';
-}
-
-async function removeBgImage(id){
-  if(bgLocalMode){ await localBgDelete(id); await refreshLocalBg(); return; }
-  if(!dbRef) return;
-  const remaining = bgImageIds.filter(x => x !== id);
-  try{
-    await dbRef.doc('settings/background').set({ images: remaining });
-    if(assetsRef) assetsRef.delete(id).catch(() => {});
-  }catch(e){}
-}
-
-function wireBgDropzone(){
-  const zone = document.getElementById('bgDropzone');
-  if(!zone) return;
-  ['dragenter','dragover'].forEach(evt => zone.addEventListener(evt, e => {
-    e.preventDefault(); e.stopPropagation();
-    zone.classList.add('drag-over');
-  }));
-  ['dragleave','drop'].forEach(evt => zone.addEventListener(evt, e => {
-    e.preventDefault(); e.stopPropagation();
-    zone.classList.remove('drag-over');
-  }));
-  zone.addEventListener('drop', e => {
-    if(e.dataTransfer && e.dataTransfer.files) handleBgUpload(e.dataTransfer.files);
-  });
-}
-wireBgDropzone();
 
 // ================= MODULE ICON SIZE =================
 const ICON_SIZES = { s: { box: '3.25rem', font: '1.4rem' }, m: { box: '4.25rem', font: '1.9rem' }, l: { box: '5.25rem', font: '2.4rem' } };
@@ -372,12 +148,51 @@ function applyIconSize(key){
 }
 function setIconSize(key){
   applyIconSize(key);
-  if(dbRef){ dbRef.doc('settings/ui').set({ iconSize: key }).catch(() => {}); }
 }
 
 function setActiveNav(moduleId){
   document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', (el.dataset.mod || null) === moduleId));
+  // top bar: Home is active on the Home page, Modules is active inside any module
+  document.querySelector('.tb-link[data-nav="home"]')?.classList.toggle('active', !moduleId);
+  document.querySelector('.tb-link[data-nav="modules"]')?.classList.toggle('active', !!moduleId);
+  document.querySelectorAll('.tb-mod').forEach(el => el.classList.toggle('current', el.dataset.mod === moduleId));
 }
+
+// ================= TOP BAR: Modules menu =================
+function renderTopModules(){
+  const menu = document.getElementById('tbModulesMenu');
+  if(!menu) return;
+  menu.innerHTML = ENTERPRISE_MODULES.map(m => {
+    const n = m.reportCount || 0;
+    return `<button type="button" role="menuitem" class="tb-mod" data-mod="${m.id}" style="--mod:${MODULE_COLORS[m.style] || '#d3af37'}" onclick="closeTopModules(); navigateToModule('${m.id}')">
+      <span class="tb-mod-ic"><svg class="icon"><use href="#${m.icon}"/></svg></span>
+      <span><b>${escapeHtml(m.title)}</b><small>${n ? n + (n === 1 ? ' report' : ' reports') : 'Coming soon'}</small></span></button>`;
+  }).join('');
+}
+function openTopModules(){
+  const dd = document.getElementById('tbModules');
+  dd.classList.add('open'); dd.querySelector('.tb-link').setAttribute('aria-expanded', 'true');
+}
+function closeTopModules(){
+  const dd = document.getElementById('tbModules');
+  if(!dd) return;
+  dd.classList.remove('open'); dd.querySelector('.tb-link').setAttribute('aria-expanded', 'false');
+}
+function toggleTopModules(){
+  const hover = !window.matchMedia || window.matchMedia('(hover: hover)').matches;
+  // with a mouse the menu is already open from hovering, so a click keeps it open
+  if(hover || !document.getElementById('tbModules').classList.contains('open')) openTopModules(); else closeTopModules();
+}
+(function wireTopModules(){
+  const dd = document.getElementById('tbModules');
+  if(!dd) return;
+  let t = null;
+  const hover = () => !window.matchMedia || window.matchMedia('(hover: hover)').matches;
+  dd.addEventListener('mouseenter', () => { if(!hover()) return; clearTimeout(t); t = setTimeout(openTopModules, 90); });
+  dd.addEventListener('mouseleave', () => { if(!hover()) return; clearTimeout(t); t = setTimeout(closeTopModules, 180); });
+  document.addEventListener('click', e => { if(!dd.contains(e.target)) closeTopModules(); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeTopModules(); });
+})();
 
 function navigateToHome(){
   currentModuleId = null; currentReportId = null; activeReportObj = null;
@@ -588,7 +403,7 @@ function renderModulesGrid(modules){
   });
 }
 
-// Hero / strip photos come from the photos added with the image button
+// Hero / strip photos come from the images folder (see images/photos.js)
 // skyline lights: a new random colour each time a light starts a new run
 (function skyRunnerColours(){
   const COLORS = ['#f4b04a', '#5eead4', '#c4b5fd', '#fb7185', '#60a5fa', '#34d399', '#f472b6', '#facc15', '#fb923c', '#a3e635'];
@@ -610,7 +425,7 @@ function renderHomeMedia(){
     if(box.dataset.url === (url || '') && box.innerHTML) return;
     box.dataset.url = url || '';
     if(!url){
-      box.innerHTML = `<div class="ph"><svg class="icon"><use href="#i-building"/></svg><span>Add project photos with the image button at the top</span></div>`;
+      box.innerHTML = `<div class="ph"><svg class="icon"><use href="#i-building"/></svg><span>Add photos to the images folder and list them in images/photos.js</span></div>`;
       return;
     }
     box.querySelector('.ph')?.remove();
