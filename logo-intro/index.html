@@ -36,9 +36,9 @@
   <button id="rec" class="primary">⬇ Record &amp; download video</button>
   <label>Size
     <select id="size">
-      <option value="web720" selected>Website 720p (~5–8 MB)</option>
-      <option value="web1080">Website 1080p (~12–18 MB)</option>
-      <option value="full">Full quality 1080p 60fps (~60 MB)</option>
+      <option value="web720">Website 720p · smaller file (~8–12 MB)</option>
+      <option value="web1080" selected>Website 1080p · high quality (~18–30 MB)</option>
+      <option value="full">Maximum quality 1080p (~45–80 MB)</option>
     </select>
   </label>
   <label><input type="checkbox" id="snd" checked> Sound</label>
@@ -53,7 +53,7 @@
 
 <script>
 (() => {
-const DUR = 22.75;          // scene time
+const DUR = 22.9;  // ends on a full orange frame (E0 + 3.5)          // scene time
 const TS = 1.4;            // slow-down factor: real seconds per scene second
 const REAL = DUR * TS;     // real video length
 const W = 1920, H = 1080;
@@ -442,9 +442,9 @@ function drawStats(i, lt) {
     const pop = 1 + 0.07 * Math.sin(prog(lt, a0 + 1.15, a0 + 1.7) * Math.PI);
     ctx.save();
     ctx.globalAlpha = clamp(ak * 2);
-    ctx.translate(x, 540 + (1 - eOutCubic(ak)) * 50);
+    ctx.translate(x, 568 + (1 - eOutCubic(ak)) * 50);
     ctx.scale(pop, pop);
-    ctx.font = F(800, 176);
+    ctx.font = F(800, 128);
     ctx.fillStyle = ink;
     ctx.fillText(val, 0, 0);
     const vw = ctx.measureText(val).width;
@@ -522,8 +522,8 @@ function housePath(c, cx, cy, r) {
 
 // ---------- ending: "Explore Our Projects", then zoom through the house window ----------
 const E0 = T_IRIS[0];                       // ending starts with the house-shaped reveal
-const T_ZOOM = [E0 + 2.3, E0 + 3.05];       // camera flies into one window square
-const T_WHITE = [E0 + 2.9, E0 + 3.3];       // clean white frame to cut into your images
+const T_ZOOM = [E0 + 2.6, E0 + 3.3];       // orange window box zooms to fill the screen (last frame = solid orange)
+const T_WHITE = [999, 1000];                // white end frame: turned off
 const eInCubic = k => k * k * k;
 function withDark(fn) { const m = bgMode; bgMode = 'dark'; try { fn(); } finally { bgMode = m; } }
 
@@ -673,11 +673,9 @@ function scheduleSound(t0) {
     tone(a, out, (t0 + (s0 + 1.2) * TS), [1318.5, 1568, 2093][j], 0.6, 0.05, 'triangle');
   }));
   // outro shimmer
-  // ending: chime as "Our Projects" rises, rising whoosh into the window, soft bell on the white frame
-  [1046.5, 1318.5, 1568, 2093].forEach((f, i) => tone(a, out, (t0 + (E0 + 1.0 + i*0.09) * TS), f, 0.9, 0.06, 'triangle'));
+  // ending: chime as "Our Projects" rises, rising whoosh into the orange window box
   whoosh(a, out, (t0 + (T_ZOOM[0] - 0.2) * TS), 1.2 * TS);
-  tone(a, out, (t0 + (T_WHITE[0] + 0.1) * TS), 1568, 1.2, 0.05, 'sine');
-  tone(a, out, (t0 + (T_WHITE[0] + 0.1) * TS), 2093, 1.0, 0.03, 'sine');
+  [1046.5, 1318.5, 1568, 2093].forEach((f, i) => tone(a, out, (t0 + (E0 + 1.0 + i*0.09) * TS), f, 0.9, 0.06, 'triangle'));
 }
 function pad(a, out, t0, freqs, start, full, end, vol) {
   freqs.forEach(f => {
@@ -707,9 +705,9 @@ function tone(a, out, at, f, len, vol, type) {
 let raf = 0, playing = false, mirror = null;
 // export presets: size, frame rate and video bitrate
 const EXPORTS = {
-  web720:  { w: 1280, h: 720,  fps: 30, bps: 2_500_000,  tag: '720p' },
-  web1080: { w: 1920, h: 1080, fps: 30, bps: 5_000_000,  tag: '1080p' },
-  full:    { w: 1920, h: 1080, fps: 60, bps: 16_000_000, tag: '1080p-hq' },
+  web720:  { w: 1280, h: 720,  fps: 30, bps: 5_000_000,  tag: '720p' },
+  web1080: { w: 1920, h: 1080, fps: 60, bps: 10_000_000, tag: '1080p' },
+  full:    { w: 1920, h: 1080, fps: 60, bps: 25_000_000, tag: '1080p-hq' },
 };
 function play(onEnd) {
   if (!img.complete || !img.naturalWidth) { status.textContent = 'Logo is still loading — try again in a moment.'; onEnd && onEnd(); return; }
@@ -759,7 +757,7 @@ document.getElementById('rec').onclick = async () => {
     recDest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
   }
   const chunks = [];
-  const rec = new MediaRecorder(stream, { mimeType: mime || undefined, videoBitsPerSecond: preset.bps, audioBitsPerSecond: 96_000 });
+  const rec = new MediaRecorder(stream, { mimeType: mime || undefined, videoBitsPerSecond: preset.bps, audioBitsPerSecond: 128_000 });
   rec.ondataavailable = e => e.data.size && chunks.push(e.data);
   rec.onstop = () => {
     const type = rec.mimeType || mime || 'video/webm';

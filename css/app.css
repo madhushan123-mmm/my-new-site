@@ -333,6 +333,28 @@ tfoot{background:var(--accent-soft)!important; color:var(--ink)}
 /* ================= HOME INTRO VIDEO ================= */
 .hero-media video.hero-video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; z-index:3; transition:opacity 1s ease}   /* fills the full box height; the sides are trimmed */
 .hero-media video.hero-video.fade{opacity:0}
+/* End of the intro: the video's own last frame (the orange box) animates away to show the photo.
+   The style is picked with HOME_INTRO_END in images/photos.js. */
+.hero-media video.hero-video[class*="end-"], .hero-media .hero-door{
+  transition:clip-path 1.1s cubic-bezier(.76,0,.24,1), opacity .35s ease .85s, transform 1.1s cubic-bezier(.76,0,.24,1)}
+.hero-media .hero-door{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:3; pointer-events:none}
+.hero-media video.hero-video.end-house {clip-path:polygon(50% -70%, 170% 35%, 170% 170%, -70% 170%, -70% 35%)}
+.hero-media video.hero-video.end-house.go{clip-path:polygon(50% 42%, 54% 47%, 54% 54%, 46% 54%, 46% 47%); opacity:0}
+.hero-media video.hero-video.end-shrink {clip-path:inset(0 0 0 0 round 0)}
+.hero-media video.hero-video.end-shrink.go{clip-path:inset(50% 50% 50% 50% round 8px); opacity:0}
+.hero-media video.hero-video.end-circle {clip-path:circle(80% at 50% 50%)}
+.hero-media video.hero-video.end-circle.go{clip-path:circle(0% at 50% 50%); opacity:0}
+.hero-media video.hero-video.end-wipe {clip-path:inset(0 0 0 0)}
+.hero-media video.hero-video.end-wipe.go{clip-path:inset(0 0 0 100%); opacity:0}
+.hero-media video.hero-video.end-fade.go{opacity:0; transition:opacity 1s ease}
+.hero-media .hero-door.door-left {clip-path:inset(0 50% 0 0); transform:translateX(0)}
+.hero-media .hero-door.door-right{clip-path:inset(0 0 0 50%); transform:translateX(0)}
+.hero-media .hero-door.door-left.go {transform:translateX(-52%); opacity:0}
+.hero-media .hero-door.door-right.go{transform:translateX(52%); opacity:0}
+.hero-media video.hero-video[class*="end-"].fade{opacity:0; transition:opacity 1s ease}   /* Skip: plain fade */
+@media (prefers-reduced-motion: reduce){
+  .hero-media video.hero-video[class*="end-"].go, .hero-media .hero-door.go{clip-path:none; transform:none; opacity:0; transition:opacity .5s ease}
+}
 .hero-video-ctrl{position:absolute; right:12px; bottom:12px; z-index:4; display:flex; gap:8px; transition:opacity .5s ease}
 .hero-video-ctrl.fade{opacity:0; pointer-events:none}
 .hv-btn{display:inline-flex; align-items:center; gap:6px; height:34px; min-width:34px; justify-content:center; padding:0 12px; border-radius:999px;
@@ -348,3 +370,10 @@ tfoot{background:var(--accent-soft)!important; color:var(--ink)}
 .hero{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
 .hero .hero-media{height:auto !important; aspect-ratio:16/9 !important}
 @media (max-width:900px){ .hero{grid-template-columns:1fr} }
+
+/* ================= SKYLINE MOVING LIGHTS: shine ================= */
+/* a small white-hot core at the front of each light; no glow or blur, so the line stays sharp */
+.hero-skyline .sky-runner .r-layer:nth-child(3){stroke-width:3.6px !important}
+.hero-skyline .sky-runner .r-core{stroke:#fff; stroke-dasharray:.006 3; animation-name:skyRun4}
+@keyframes skyRun4{from{stroke-dashoffset:.006} to{stroke-dashoffset:-1.114}}
+:root[data-theme="light"] .hero-skyline .sky-runner .r-core{stroke:color-mix(in srgb, var(--c) 80%, #000); stroke-width:2.2px !important}   /* on white, a white core would vanish */

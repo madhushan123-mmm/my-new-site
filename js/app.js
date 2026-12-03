@@ -7,12 +7,16 @@ let activeReportObj = null;
 let activeDisplayedData = [];
 
 // theme
+// default theme and the key that remembers the user's choice can be set on <html>
+// (data-default-theme, data-theme-key), so index-v2.html can open light and remember its own choice
+const THEME_DEFAULT = document.documentElement.dataset.defaultTheme === 'light' ? 'light' : 'dark';
+const THEME_KEY = document.documentElement.dataset.themeKey || 'homelands_theme';
 (function initTheme(){
   try{
-    const saved = localStorage.getItem('homelands_theme');
-    // default is dark; a theme the user picked with the toggle is remembered
-    document.documentElement.setAttribute('data-theme', (saved === 'light' || saved === 'dark') ? saved : 'dark');
-  }catch(e){ document.documentElement.setAttribute('data-theme', 'dark'); }
+    const saved = localStorage.getItem(THEME_KEY);
+    // a theme the user picked with the toggle is remembered; otherwise the page default
+    document.documentElement.setAttribute('data-theme', (saved === 'light' || saved === 'dark') ? saved : THEME_DEFAULT);
+  }catch(e){ document.documentElement.setAttribute('data-theme', THEME_DEFAULT); }
   updateThemeIcon();
 })();
 function updateThemeIcon(){
@@ -66,7 +70,7 @@ function toggleTheme(){
   const isDarkNow = current === 'dark' || (!current && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   const next = isDarkNow ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', next);
-  try{ localStorage.setItem('homelands_theme', next); }catch(e){}
+  try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
   updateThemeIcon();
 }
 
@@ -106,6 +110,11 @@ const INTRO_VIDEO = (() => {
   if(!v) return null;
   try{ return new URL(encodeURI(v).replace(/%25/g, '%'), document.baseURI).href; }catch(e){ return v; }
 })();
+// how the video's last frame turns into the photos (set in images/photos.js)
+const INTRO_END = (() => {
+  const v = String(window.HOME_INTRO_END || 'house').trim().toLowerCase();
+  return ['house', 'shrink', 'circle', 'wipe', 'doors', 'fade'].includes(v) ? v : 'house';
+})();
 let introPlaying = false;
 function playIntroVideo(){
   const box = document.querySelector('.hero-media[data-photo]');
@@ -114,7 +123,7 @@ function playIntroVideo(){
   // the page background already shows the first photo while the video plays
   if(bgImages.length){ document.body.classList.add('has-bg-photo'); showBgLayer(bgImages[0]); }
   box.innerHTML = `
-    <video class="hero-video" src="${INTRO_VIDEO}" autoplay muted playsinline preload="auto"></video>
+    <video class="hero-video end-${INTRO_END}" src="${INTRO_VIDEO}" autoplay muted playsinline preload="auto"></video>
     <div class="hero-video-ctrl">
       <button type="button" class="hv-btn" data-act="sound" aria-label="Turn sound on"><svg class="icon"><use href="#i-volume-off"/></svg></button>
       <button type="button" class="hv-btn" data-act="skip">Skip<svg class="icon"><use href="#i-chevron"/></svg></button>
@@ -122,16 +131,45 @@ function playIntroVideo(){
   const video = box.querySelector('video.hero-video');
   const ctrl = box.querySelector('.hero-video-ctrl');
   let done = false;
-  const finish = () => {
+  const finish = (ended) => {
     if(done) return;
     done = true;
     introPlaying = false;
     box.dataset.url = '';
     startBackgroundRotation();                 // the first photo is placed under the video...
+    if(ended === true){
+      // The video stays paused on its last frame (the orange box) and that frame itself
+      // animates away, so the colour always matches. The style comes from HOME_INTRO_END.
+      ctrl.classList.add('fade');
+      const t0 = Date.now();
+      const open = () => {
+        // wait (up to 1.2s) until the first photo has loaded underneath
+        if(!box.querySelector('img.hero-photo.show') && Date.now() - t0 < 1200) return setTimeout(open, 60);
+        if(INTRO_END === 'doors'){
+          // copy the exact last frame into two panels (left half, right half) that slide apart
+          const w = video.videoWidth || 1920, h = video.videoHeight || 1080;
+          ['left', 'right'].forEach(side => {
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(video, 0, 0, w, h);
+            c.className = `hero-door door-${side}`;
+            box.appendChild(c);
+            requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('go')));
+          });
+          video.remove();
+          setTimeout(() => { box.querySelectorAll('.hero-door').forEach(c => c.remove()); ctrl.remove(); }, 1600);
+          return;
+        }
+        video.classList.add('go');
+        setTimeout(() => { video.remove(); ctrl.remove(); }, 1400);
+      };
+      setTimeout(open, 60);
+      return;
+    }
     video.classList.add('fade'); ctrl.classList.add('fade');   // ...and the video fades away over it
     setTimeout(() => { video.pause(); video.remove(); ctrl.remove(); }, 1100);
   };
-  video.addEventListener('ended', finish);
+  video.addEventListener('ended', () => finish(true));
   video.addEventListener('error', finish);     // missing or broken video: go straight to the photos
   // Chrome won't start a video in a hidden tab: wait until the page is visible, then play.
   // Any other refusal (autoplay blocked): show the photos instead.

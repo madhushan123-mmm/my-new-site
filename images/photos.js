@@ -3,6 +3,15 @@
 // Put the video in the "Video" folder next to index.html. Leave it as '' for no video.
 window.HOME_INTRO_VIDEO = 'Video/homelands-intro.mp4';
 
+// How the video's last frame (the orange box) changes into the photos. Pick one:
+//   'house'  - the frame shrinks into a house shape in the centre
+//   'shrink' - the frame shrinks into a small box in the centre
+//   'circle' - the frame closes like a camera iris
+//   'wipe'   - the frame slides away to the right
+//   'doors'  - the frame splits open from the middle, like two doors
+//   'fade'   - the frame simply fades out
+window.HOME_INTRO_END = 'fade';
+
 // ================= HOME PAGE PHOTOS =================
 // 1. Copy your photos (jpg, png or webp) into this "images" folder.
 // 2. Write each file name below, in quotes, with a comma after it.
